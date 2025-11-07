@@ -1,0 +1,100 @@
+spring:
+  application:
+    name: notification-platform
+  datasource:
+    url: jdbc:h2:mem:notificationdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+# Management and Observability Configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose all actuator endpoints for monitoring
+        include: health,info,metrics,prometheus,env
+  endpoint:
+    health:
+      show-details: always
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    tags:
+      application: ${spring.application.name}
+  # Enable distributed tracing (if needed in future)
+  tracing:
+    enabled: false
+
+# Swagger/OpenAPI Configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    # Default path is /swagger-ui/index.html - this ensures it's accessible
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    # Additional configuration for better UI experience
+    try-it-out-enabled: true
+    filter: true
+
+# Notification Platform Configuration
+notification:
+  # Complex Event Processing (CEP) Configuration
+  cep:
+    rules-config: classpath:rules-config.json
+  # Retry Configuration
+  retry:
+    max-attempts: 3
+    initial-delay-ms: 1000
+    multiplier: 2.0
+  # Queue Configuration - Optimized for 1000+ notifications/sec
+  queue:
+    worker-threads: 20  # Increased for high throughput
+    batch-size: 50  # Increased batch size for efficiency
+    capacity: 10000  # Queue capacity to handle bursts
+  # Dead Letter Queue Configuration
+  dlq:
+    enabled: true
+    capacity: 1000
+  # Scalability Configuration
+  scalability:
+    # Target throughput: 1000+ notifications per second
+    target-tps: 1000
+    # Enable async processing
+    async-enabled: true
+
+# Logging Configuration - Structured logging for observability
+logging:
+  level:
+    com.notification: INFO
+    org.springframework.web: INFO
+    org.hibernate: WARN
+  pattern:
+    # Structured JSON logging for better observability (optional)
+    # Uncomment to enable JSON logging for log aggregation systems
+    # console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/notification-platform.log
+    max-size: 10MB
+    max-history: 30
+

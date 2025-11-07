@@ -1,0 +1,33 @@
+{
+  "rules": [
+    {
+      "id": "rate-limit-rule",
+      "name": "Rate Limiting Rule",
+      "enabled": true,
+      "type": "RATE_LIMIT",
+      "condition": "count(channel, window: 1h) > 3",
+      "action": "DROP",
+      "description": "Only send notifications to users who have not received more than 3 messages in the last hour"
+    },
+    {
+      "id": "time-based-routing-rule",
+      "name": "Time-Based Routing Rule",
+      "enabled": true,
+      "type": "ROUTING",
+      "condition": "user.country == 'PHILIPPINES' && (now().hour >= 22 || now().hour < 6)",
+      "action": "DELAY",
+      "delayUntil": "06:00",
+      "description": "If user's location is PHILIPPINES and it's between 10PM-6AM, delay notification until morning"
+    },
+    {
+      "id": "deduplication-rule",
+      "name": "Deduplication Rule",
+      "enabled": true,
+      "type": "DEDUPLICATION",
+      "condition": "dup(message, window: 5m)",
+      "action": "DROP",
+      "description": "Suppress identical messages sent to the same user within 5 minutes"
+    }
+  ]
+}
+

@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.notification'
+version = '1.0.0'
+
+java {
+    // Using Java 21 LTS - Fully supported by Spring Boot 3.3.5, Mockito, and Lombok
+    // NOTE: You must have Java 21 installed and set JAVA_HOME to Java 21
+    // Java 25 causes bytecode compatibility issues with Mockito and Spring's ASM
+    sourceCompatibility = '21'
+    targetCompatibility = '21'
+}
+
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Spring Boot
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    
+    // Database
+    runtimeOnly 'com.h2database:h2'
+    
+    // JSON Processing
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
+    
+    // Observability: Micrometer for Prometheus metrics
+    implementation 'io.micrometer:micrometer-registry-prometheus'
+    
+    // API Documentation: Swagger/OpenAPI - Compatible with Spring Boot 3.3.5
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
+    
+    // Lombok - Version 1.18.40+ supports Java 21 and Java 25
+    compileOnly 'org.projectlombok:lombok:1.18.40'
+    annotationProcessor 'org.projectlombok:lombok:1.18.40'
+    
+    // Testing
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.assertj:assertj-core'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    
+    // Testing dependencies (Spring Boot starter-test includes Mockito)
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+
+springBoot {
+    mainClass = 'com.notification.platform.NotificationPlatformApplication'
+}
+
+// Configure bootRun
+tasks.named('bootRun') {
+    // Add any custom JVM args if needed
+}
+

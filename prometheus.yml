@@ -1,0 +1,18 @@
+# Prometheus Configuration for Notification Platform
+# This file configures Prometheus to scrape metrics from the notification platform
+
+global:
+  scrape_interval: 15s  # Scrape metrics every 15 seconds
+  evaluation_interval: 15s  # Evaluate rules every 15 seconds
+
+# Scrape configurations
+scrape_configs:
+  # Scrape metrics from Notification Platform
+  - job_name: 'notification-platform'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['notification-platform:8080']
+        labels:
+          application: 'notification-platform'
+          environment: 'docker'
+
